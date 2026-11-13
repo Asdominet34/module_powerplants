@@ -18,17 +18,9 @@ def _technology(gem_df: pd.DataFrame, tech_mapping: dict[str, str]) -> pd.Series
     return gem_df["plant_type"].fillna("unknown").apply(lambda x: tech_mapping[x])
 
 
-# TODO: add back once a reasonable approach to imputing other head heights is found.
-def _head_m(gem_df: pd.DataFrame) -> pd.Series:
-    """Imputes the dam height if the head height is not available."""
-    return gem_df.apply(
-        lambda x: (
-            x["dam_height_m"]
-            if pd.isna(x["head_m"]) and x["dam_height_m"] >= 0
-            else x["head_m"]
-        ),
-        axis="columns",
-    )
+def _positive(gem_df: pd.DataFrame, column: str) -> pd.Series:
+    """Values above zero, NaN otherwise (GloHydroRes uses -99 for missing data)."""
+    return gem_df[column].where(gem_df[column] > 0, np.nan)
 
 
 def _reservoir_km3(gem_df: pd.DataFrame) -> pd.Series:
@@ -55,6 +47,12 @@ def main():
             "status": "operating",
             "geometry": _utils.get_point_col(raw_df, "plant_lon", "plant_lat", crs),
             "reservoir_km3": _reservoir_km3(raw_df),
+            "reservoir_area_km2": _positive(raw_df, "res_area_km2"),
+            "reservoir_depth_m": _positive(raw_df, "res_avg_depth_m"),
+            "dam_height_m": _positive(raw_df, "dam_height_m"),
+            "head_m": _positive(raw_df, "head_m"),
+            "dam_lon": raw_df["man_dam_lon"],
+            "dam_lat": raw_df["man_dam_lat"],
         },
         crs=crs,
     )

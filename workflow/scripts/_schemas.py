@@ -126,6 +126,18 @@ class PlantSchema(gpa.GeoDataFrameModel):
     # Hydropower specifics
     reservoir_km3: Series[float] | None = gpa.Field(nullable=True, ge=0)
     """Reservoir volume."""
+    reservoir_area_km2: Series[float] | None = gpa.Field(nullable=True, gt=0)
+    """Reservoir surface area."""
+    reservoir_depth_m: Series[float] | None = gpa.Field(nullable=True, gt=0)
+    """Reservoir average depth."""
+    dam_height_m: Series[float] | None = gpa.Field(nullable=True, gt=0)
+    """Dam height."""
+    head_m: Series[float] | None = gpa.Field(nullable=True, gt=0)
+    """Reported hydraulic head."""
+    dam_lon: Series[float] | None = gpa.Field(nullable=True, ge=-180, le=180)
+    """Dam longitude (EPSG:4326)."""
+    dam_lat: Series[float] | None = gpa.Field(nullable=True, ge=-90, le=90)
+    """Dam latitude (EPSG:4326)."""
 
     @gpa.check("geometry", element_wise=True)
     def geom_not_empty(cls, geom):
